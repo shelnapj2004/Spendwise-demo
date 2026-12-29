@@ -1,11 +1,11 @@
-from django.urls import path
+from django.urls import re_path
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .views import MeView, RegisterView
 
 urlpatterns = [
-    path("register", RegisterView.as_view()),
-    path("login", TokenObtainPairView.as_view()),
-    path("refresh", TokenRefreshView.as_view()),
-    path("me", MeView.as_view()),
+    re_path(r"^register/?$", RegisterView.as_view()),
+    re_path(r"^login/?$", TokenObtainPairView.as_view()),
+    re_path(r"^refresh/?$", TokenRefreshView.as_view()),
+    re_path(r"^me/?$", MeView.as_view()),
 ]

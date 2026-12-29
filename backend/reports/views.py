@@ -1,6 +1,3 @@
-from django.shortcuts import render
-
-# Create your views here.
 from datetime import date
 from decimal import Decimal
 
@@ -8,6 +5,7 @@ from django.db.models import Sum
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from savings.models import SavingsContribution, SavingsGoal
 from transactions.models import Expense, Income
 
 
@@ -42,14 +40,24 @@ class DashboardSummaryView(APIView):
 
         recent = [
             {"type": "income", "id": i.id, "category": i.category.name if i.category else None,
-             "amount": i.amount, "date": i.date, "note": i.note}
+             "amount": i.amount, "date": i.date, "note": i.note, "payment_method": None}
             for i in Income.objects.filter(user=user).select_related("category")[:5]
         ] + [
             {"type": "expense", "id": e.id, "category": e.category.name if e.category else None,
-             "amount": e.amount, "date": e.date, "note": e.note}
+             "amount": e.amount, "date": e.date, "note": e.note,
+             "payment_method": e.payment_method}
             for e in Expense.objects.filter(user=user).select_related("category")[:5]
         ]
         recent.sort(key=lambda r: (r["date"], r["id"]), reverse=True)
+
+        total_saved = (
+            SavingsContribution.objects.filter(goal__user=user)
+            .aggregate(s=Sum("amount"))["s"] or Decimal("0")
+        )
+        savings_target = (
+            SavingsGoal.objects.filter(user=user)
+            .aggregate(s=Sum("target_amount"))["s"] or Decimal("0")
+        )
 
         return Response({
             "month": month,
@@ -58,6 +66,8 @@ class DashboardSummaryView(APIView):
             "total_expenses": expenses,
             "balance": balance,
             "savings_rate": savings_rate,
+            "total_savings": total_saved,
+            "savings_target": savings_target,
             "expenses_by_category": [
                 {"category": r["category__name"] or "Uncategorised", "total": r["total"]}
                 for r in by_category
@@ -90,6 +100,6 @@ class MonthlyReportView(APIView):
         n = len(rows)
         return Response({
             "months": rows,
-                       "average_income": round(sum(r["income"] for r in rows) / n, 2),
+            "average_income": round(sum(r["income"] for r in rows) / n, 2),
             "average_expenses": round(sum(r["expenses"] for r in rows) / n, 2),
         })

@@ -24,7 +24,7 @@ class RegisterSerializer(serializers.Serializer):
             password=data["password"],
         )
         income = ["Salary", "Freelance", "Gift", "Other"]
-        expense = ["Food", "Rent", "Travel", "Shopping", "Bills", "Other"]
+        expense = ["Food", "Housing", "Transport", "Utilities", "Entertainment", "Shopping", "Other"]
         Category.objects.bulk_create(
             [Category(user=user, name=n, type="income") for n in income]
             + [Category(user=user, name=n, type="expense") for n in expense]
