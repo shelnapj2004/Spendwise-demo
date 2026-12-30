@@ -29,8 +29,7 @@ class IncomeSerializer(_OwnedCategoryMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Income
-        fields = ("id", "category", "category_name", "amount", "source", "date", "note")
-
+        fields = ("id", "title", "category", "category_name", "amount", "source", "date", "note")
 
 class ExpenseSerializer(_OwnedCategoryMixin, serializers.ModelSerializer):
     category_type = "expense"
@@ -38,4 +37,4 @@ class ExpenseSerializer(_OwnedCategoryMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Expense
-        fields = ("id", "category", "category_name", "amount", "payment_method", "date", "note")
+        fields = ("id", "title", "category", "category_name", "amount", "payment_method", "date", "note")

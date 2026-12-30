@@ -39,11 +39,13 @@ class DashboardSummaryView(APIView):
         )
 
         recent = [
-            {"type": "income", "id": i.id, "category": i.category.name if i.category else None,
+            {"type": "income", "id": i.id, "title": i.title,
+             "category": i.category.name if i.category else None,
              "amount": i.amount, "date": i.date, "note": i.note, "payment_method": None}
             for i in Income.objects.filter(user=user).select_related("category")[:5]
         ] + [
-            {"type": "expense", "id": e.id, "category": e.category.name if e.category else None,
+            {"type": "expense", "id": e.id, "title": e.title,
+             "category": e.category.name if e.category else None,
              "amount": e.amount, "date": e.date, "note": e.note,
              "payment_method": e.payment_method}
             for e in Expense.objects.filter(user=user).select_related("category")[:5]

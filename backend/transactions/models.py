@@ -28,6 +28,7 @@ class Category(models.Model):
 class Income(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="incomes")
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True)
+    title = models.CharField(max_length=100, blank=True)
     amount = models.DecimalField(max_digits=12, decimal_places=2, validators=POSITIVE)
     source = models.CharField(max_length=100, blank=True)
     date = models.DateField()
@@ -46,6 +47,7 @@ class Expense(models.Model):
     ]
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="expenses")
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True)
+    title = models.CharField(max_length=100, blank=True)
     amount = models.DecimalField(max_digits=12, decimal_places=2, validators=POSITIVE)
     payment_method = models.CharField(max_length=10, choices=PAYMENT_CHOICES, default="cash")
     date = models.DateField()
